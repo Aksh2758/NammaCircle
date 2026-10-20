@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture
+- All demo data lives in src/lib/seed.ts and is persisted to localStorage via the StoreProvider in src/lib/store.tsx; no backend, so the prototype runs offline for demos.
+- Signed-in pages wrap content in AppShell, which redirects to /login when no demo user is selected.
