@@ -22,7 +22,7 @@ function Groups() {
 
   if (g) {
     const joined = g.members.includes(me!.id);
-    const gp = posts.filter((p) => g.name.startsWith(p.society.split(" ")[0]) || g.members.includes(p.userId)).slice(0, 5);
+    const gp = posts.filter((p) => g.name.startsWith(p.society.split(" ")[0] ?? "") || g.members.includes(p.userId)).slice(0, 5);
     return (
       <div className="space-y-4">
         <button onClick={() => setOpenId(null)} className="flex items-center gap-1 text-sm font-semibold text-muted-foreground"><ChevronLeft size={16} />All groups</button>

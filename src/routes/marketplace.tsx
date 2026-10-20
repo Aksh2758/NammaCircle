@@ -27,7 +27,7 @@ function Market() {
     const price = f.free ? 0 : Number(f.price);
     if (f.title.trim().length < 3) return setErr("Title must be at least 3 characters.");
     if (!f.free && (!Number.isFinite(price) || price <= 0 || price > 10000000)) return setErr("Enter a valid price in ₹, or mark as free.");
-    addListing({ title: f.title.trim(), price, category: f.category, condition: f.condition, description: f.description.trim(), emoji: EMOJI[f.category] });
+    addListing({ title: f.title.trim(), price, category: f.category, condition: f.condition, description: f.description.trim(), emoji: EMOJI[f.category] ?? "📦" });
     setOpen(false); setErr(""); setF({ title: "", price: "", category: "Home", condition: "Good", description: "", free: false });
     toast.success("Listing published");
   };

@@ -22,7 +22,7 @@ function Feed() {
 
   const list = posts.filter((p) => (cat === "All" || p.category === cat) && (p.text + (userById(p.userId)?.name ?? "")).toLowerCase().includes(q.toLowerCase()));
   const submit = () => {
-    if (text.trim().length < 5) return toast.error("Write at least 5 characters.");
+    if (text.trim().length < 5) { toast.error("Write at least 5 characters."); return; }
     addPost(newCat, text.trim());
     setText("");
     toast.success("Posted to your circle");

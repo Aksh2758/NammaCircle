@@ -17,8 +17,8 @@ function Settings() {
   const [f, setF] = useState({ name: me!.name, bio: me!.bio, locality: me!.locality, society: me!.society });
 
   const save = () => {
-    if (f.name.trim().length < 2) return toast.error("Name is too short.");
-    if (!f.society) return toast.error("Choose a society.");
+    if (f.name.trim().length < 2) { toast.error("Name is too short."); return; }
+    if (!f.society) { toast.error("Choose a society."); return; }
     updateMe({ ...f, name: f.name.trim() });
     toast.success("Profile updated");
   };
