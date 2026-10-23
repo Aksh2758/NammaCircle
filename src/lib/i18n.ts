@@ -76,7 +76,7 @@ export type TKey = keyof typeof D;
 
 export function translate(lang: Lang, key: TKey | string, vars?: Record<string, string>) {
   const row = (D as Record<string, readonly string[]>)[key];
-  let s = row ? row[IDX[lang] ?? 0] || row[0] : key;
+  let s: string = (row ? row[IDX[lang] ?? 0] || row[0] : key) ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
   return s;
 }
