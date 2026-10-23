@@ -12,10 +12,10 @@ export type Category = (typeof CATEGORIES)[number];
 
 export type User = { id: string; name: string; locality: string; society: string; bio: string; phone: string };
 export type Comment = { id: string; userId: string; text: string; at: number };
-export type Post = { id: string; userId: string; category: Category; text: string; at: number; likes: string[]; saves: string[]; shares: number; comments: Comment[]; society: string };
+export type Post = { id: string; userId: string; category: Category; text: string; at: number; likes: string[]; saves: string[]; shares: number; comments: Comment[]; society: string; scope?: "society" | "area" };
 export type Service = { id: string; name: string; type: string; area: string; rating: number; reviews: number; price: string; phone: string; about: string };
 export type Listing = { id: string; userId: string; title: string; price: number; category: string; condition: string; description: string; at: number; emoji: string };
-export type Group = { id: string; name: string; locality: string; kind: "Society" | "Neighborhood" | "Interest"; description: string; members: string[]; baseMembers: number };
+export type Group = { id: string; name: string; locality: string; kind: "Society" | "Neighborhood" | "Interest"; description: string; members: string[]; baseMembers: number; society?: string };
 export type Alert = { id: string; type: "Water cut" | "Power outage" | "Traffic" | "Road repair" | "Lost pet"; title: string; detail: string; area: string; when: string; severity: "High" | "Medium" | "Low" };
 export type EventItem = { id: string; title: string; date: string; time: string; location: string; host: string; description: string; rsvps: string[]; baseGoing: number; emoji: string };
 
