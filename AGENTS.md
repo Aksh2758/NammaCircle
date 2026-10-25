@@ -12,3 +12,7 @@
 ## Architecture
 - All demo data lives in src/lib/seed.ts and is persisted to localStorage via the StoreProvider in src/lib/store.tsx; no backend, so the prototype runs offline for demos.
 - Signed-in pages wrap content in AppShell, which redirects to /login when no demo user is selected.
+- Apartment-scoped writes, reads and membership are fail-closed in this offline prototype; local account selection and editable apartment names never constitute trusted resident authorization.
+- StoreProvider exposes only visible posts, and PostCard repeats the check as defense in depth across feed, groups and profile.
+- Location uses device GPS only with manual address confirmation; no external geocoder is called because the offline prototype cannot enforce public-service aggregate quotas.
+- Post translation uses feature-detected browser Translator only; no chargeable server endpoints exist, and model downloads require confirmation.
