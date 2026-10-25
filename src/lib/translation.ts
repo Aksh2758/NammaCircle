@@ -9,6 +9,7 @@ export async function translateLocally(text: string, targetLanguage: string) {
   const options = { sourceLanguage: "en", targetLanguage };
   const availability = await factory.availability(options);
   if (availability === "unavailable") throw new Error("Free on-device translation isn't available for this language on your device.");
+  if (availability !== "available" && !window.confirm("Your browser needs to download a language model. Mobile data charges may apply. Download it?")) throw new Error("Translation cancelled. No language model was downloaded.");
   const translator = await factory.create(options);
   try { return await translator.translate(text); } finally { translator.destroy(); }
 }
