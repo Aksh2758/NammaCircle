@@ -10,7 +10,8 @@ export const LOCALITIES: Record<string, string[]> = {
 export const CATEGORIES = ["General", "Safety", "Recommendations", "Lost & Found", "Civic Issues", "Buy & Sell", "Community Help"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export type User = { id: string; name: string; locality: string; society: string; bio: string; phone: string };
+export const HOME_TYPES = ["Apartment", "Own house", "Rented house"] as const;
+export type User = { id: string; name: string; locality: string; society: string; bio: string; phone: string; homeType?: (typeof HOME_TYPES)[number]; area?: string };
 export type Comment = { id: string; userId: string; text: string; at: number };
 export type Post = { id: string; userId: string; category: Category; text: string; at: number; likes: string[]; saves: string[]; shares: number; comments: Comment[]; society: string; scope?: "society" | "area" };
 export type Service = { id: string; name: string; type: string; area: string; rating: number; reviews: number; price: string; phone: string; about: string };
@@ -26,12 +27,12 @@ export const seedUsers: User[] = [
   { id: "u1", name: "Priya Sharma", locality: "Indiranagar, Bengaluru", society: "Prestige Greenwood", bio: "Yoga teacher, plant parent, chai enthusiast.", phone: "98450 11223" },
   { id: "u2", name: "Arjun Mehta", locality: "Indiranagar, Bengaluru", society: "Sobha Lotus Court", bio: "Software engineer. Weekend cyclist.", phone: "99001 44556" },
   { id: "u3", name: "Fatima Khan", locality: "Indiranagar, Bengaluru", society: "Prestige Greenwood", bio: "Home baker. Ask me about eggless cakes!", phone: "98860 77889" },
-  { id: "u4", name: "Ramesh Iyer", locality: "Indiranagar, Bengaluru", society: "HAL 2nd Stage Residents", bio: "Retired banker, RWA volunteer.", phone: "94480 22334" },
+  { id: "u4", name: "Ramesh Iyer", locality: "Indiranagar, Bengaluru", society: "", homeType: "Own house", area: "HAL 2nd Stage", bio: "Retired banker, RWA volunteer.", phone: "94480 22334" },
   { id: "u5", name: "Sneha Reddy", locality: "Indiranagar, Bengaluru", society: "Sobha Lotus Court", bio: "Mom of two, runs the kids' book club.", phone: "97400 55667" },
-  { id: "u6", name: "Vikram Singh", locality: "Indiranagar, Bengaluru", society: "HAL 2nd Stage Residents", bio: "Dog dad to Bruno.", phone: "90080 99001" },
+  { id: "u6", name: "Vikram Singh", locality: "Indiranagar, Bengaluru", society: "", homeType: "Rented house", area: "HAL 2nd Stage", bio: "Dog dad to Bruno.", phone: "90080 99001" },
 ];
 
-const p = (id: string, userId: string, category: Category, text: string, hrs: number, likes: string[], comments: Comment[], society = "Prestige Greenwood", shares = 0): Post => ({ id, userId, category, text, at: BASE - hrs * H, likes, saves: [], shares, comments, society });
+const p = (id: string, userId: string, category: Category, text: string, hrs: number, likes: string[], comments: Comment[], society = "Prestige Greenwood", shares = 0): Post => ({ id, userId, category, text, at: BASE - hrs * H, likes, saves: [], shares, comments, society, scope: "area" });
 
 export const seedPosts: Post[] = [
   p("p1", "u4", "Civic Issues", "The streetlight near 12th Main & CMH Road junction has been off for 5 days. I've raised a complaint with BESCOM (ref #48213). Please upvote/comment so we can follow up together.", 2, ["u1", "u2", "u5"], [{ id: "c1", userId: "u2", text: "Thanks Ramesh uncle, it's really dark there after 8pm.", at: BASE - 1.5 * H }], "HAL 2nd Stage Residents", 4),

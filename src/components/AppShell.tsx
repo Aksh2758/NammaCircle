@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Home, Wrench, ShoppingBag, Users, Bell, CalendarDays, User, Settings, LogOut, MapPin } from "lucide-react";
 import { useStore, initials } from "@/lib/store";
+import { LanguagePicker } from "./LanguagePicker";
 
 const NAV = [
   { to: "/feed", label: "Feed", icon: Home },
@@ -67,7 +68,8 @@ function Discovery() {
 }
 
 export function AppShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
-  const { me, hydrated, logout } = useStore();
+  const { me, hydrated, logout, t } = useStore();
+  const labelFor = (to: string) => t(`nav.${to === "/marketplace" ? "marketplace" : to.slice(1)}`);
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -75,24 +77,26 @@ export function AppShell({ children, wide }: { children: ReactNode; wide?: boole
     if (hydrated && !me) navigate({ to: "/login" });
   }, [hydrated, me, navigate]);
 
-  if (!hydrated || !me) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Loading your circle…</div>;
+  if (!hydrated || !me) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">{t("common.loading")}</div>;
 
   return (
     <div className="min-h-screen pb-20 lg:pb-0">
       <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Logo />
+          <LanguagePicker />
           <Link to="/profile"><Avatar name={me.name} size={34} /></Link>
         </div>
       </header>
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6">
         <aside className="sticky top-6 hidden h-[calc(100vh-3rem)] w-60 shrink-0 flex-col lg:flex">
           <Logo />
-          <div className="mt-4 flex items-center gap-1 text-xs text-muted-foreground"><MapPin size={12} />{me.society}, {me.locality.split(",")[0]}</div>
+          <div className="mt-4 flex items-center gap-1 text-xs text-muted-foreground"><MapPin size={12} />{me.society || me.area}, {me.locality.split(",")[0]}</div>
+          <div className="mt-3"><LanguagePicker /></div>
           <nav className="mt-6 space-y-1">
             {NAV.map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${path.startsWith(to) ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}>
-                <Icon size={18} />{label}
+                <Icon size={18} />{labelFor(to)}
               </Link>
             ))}
           </nav>
@@ -108,7 +112,7 @@ export function AppShell({ children, wide }: { children: ReactNode; wide?: boole
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-card lg:hidden">
         {NAV.slice(0, 6).map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to} className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${path.startsWith(to) ? "text-primary" : "text-muted-foreground"}`}>
-            <Icon size={20} />{label}
+            <Icon size={20} />{labelFor(to)}
           </Link>
         ))}
       </nav>
