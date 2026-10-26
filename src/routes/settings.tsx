@@ -33,20 +33,26 @@ function Settings() {
         <h2 className="text-lg font-semibold">Profile</h2>
         <input className="field" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Name" />
         <textarea className="field" value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} placeholder="A short bio" maxLength={160} />
-        <label className="block text-sm">{t("login.locality")}<input className="field" aria-label={t("login.locality")} value={f.locality} onChange={(e) => setF({ ...f, locality: e.target.value, society: "" })} list="settings-localities" /></label>
+        <label className="block text-sm">{t("login.locality")}<input className="field" placeholder="Your locality, city or village" aria-label={t("login.locality")} value={f.locality} onChange={(e) => setF({ ...f, locality: e.target.value, society: "" })} list="settings-localities" /></label>
         <datalist id="settings-localities">{Object.keys(LOCALITIES).map((l) => <option key={l} value={l} />)}</datalist>
         <label className="block text-sm">{t("login.area")}<input className="field" aria-label={t("login.area")} value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })} /></label>
         <div className="grid grid-cols-3 gap-2">{HOME_TYPES.map((h) => <Button key={h} variant={f.homeType === h ? "default" : "outline"} aria-pressed={f.homeType === h} onClick={() => setF({ ...f, homeType: h, society: "" })} className="h-auto min-h-12 whitespace-normal px-2">{t(`home.${h}`)}</Button>)}</div>
         {f.homeType === "Apartment" && <label className="block text-sm">{t("login.society")}<input className="field" aria-label={t("login.society")} value={f.society} onChange={(e) => setF({ ...f, society: e.target.value })} /></label>}
-        <button onClick={save} className="btn">Save changes</button>
+        <Button onClick={save} className="btn">Save changes</Button>
+        {me.location && <div className="border-t pt-3 text-sm"><p className="font-semibold">Saved GPS location</p><p>{me.location.latitude.toFixed(5)}, {me.location.longitude.toFixed(5)} · ±{me.location.accuracy} m</p><Button variant="ghost" size="sm" onClick={() => { updateMe({ location: undefined }); toast.success("GPS location removed"); }}>Remove location</Button></div>}
       </section>
       <section className="card p-5">
         <h2 className="mb-3 text-lg font-semibold">Switch demo account</h2>
         <div className="grid gap-2 sm:grid-cols-2">
-          {users.filter((u) => u.id !== me.id).map((u) => (
-            <button key={u.id} onClick={() => { login(u.id); toast(`Switched to ${u.name}`); navigate({ to: "/feed" }); }} className="flex items-center gap-3 rounded-xl border p-3 text-left hover:bg-secondary">
-              <Avatar name={u.name} size={34} /><div><p className="text-sm font-semibold">{u.name}</p><p className="text-xs text-muted-foreground">{u.society}</p></div>
-            </button>
+          {HOME_TYPES.map((housing) => (
+            <section key={housing} className="space-y-2" aria-label={t(`home.${housing}`)}>
+              <h3 className="text-sm font-semibold text-primary">{t(`home.${housing}`)}</h3>
+              {users.filter((u) => u.id !== me.id && (u.homeType ?? "Apartment") === housing).map((u) => (
+                <Button variant="ghost" key={u.id} onClick={() => { login(u.id); toast(`Switched to ${u.name}`); navigate({ to: "/feed" }); }} className="h-auto min-h-16 w-full justify-start gap-3 rounded-lg border p-3 text-left whitespace-normal hover:bg-secondary">
+                  <Avatar name={u.name} size={34} /><div className="min-w-0"><p className="text-sm font-semibold">{u.name}</p><p className="text-xs text-muted-foreground">{u.society || u.area}</p></div>
+                </Button>
+              ))}
+            </section>
           ))}
         </div>
       </section>

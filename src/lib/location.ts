@@ -1,5 +1,7 @@
 /** GPS is local to the device; no Maps key or paid API is used. */
-export async function detectLocation(): Promise<string> {
+export type DeviceLocation = { latitude: number; longitude: number; accuracy: number };
+
+export async function detectLocation(): Promise<DeviceLocation> {
   if (!navigator.geolocation) throw new Error("Location is unavailable on this device. Enter your area manually.");
   const position = await new Promise<GeolocationPosition>((resolve, reject) => {
     // Native GPS timeout excludes time spent waiting on the permission prompt.
@@ -8,5 +10,5 @@ export async function detectLocation(): Promise<string> {
   });
   // Deliberately no reverse-geocoder: public services require app-wide limits,
   // which an offline browser prototype cannot guarantee.
-  return `Location detected (accuracy approximately ${Math.round(position.coords.accuracy)} m). Enter your locality and street below; automatic address lookup is not configured.`;
+  return { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: Math.round(position.coords.accuracy) };
 }

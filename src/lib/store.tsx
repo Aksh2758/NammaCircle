@@ -34,7 +34,10 @@ function useStoreImpl() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setState({ ...initial(), ...JSON.parse(raw) });
+      if (raw) {
+        const saved = { ...initial(), ...JSON.parse(raw) } as State;
+        setState({ ...saved, users: S.upgradeDemoHousing(saved.users) });
+      }
     } catch {}
     setHydrated(true);
   }, []);
