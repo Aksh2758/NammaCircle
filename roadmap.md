@@ -1,4 +1,5 @@
 # Remaining features
+- [ ] Clarify GPS versus address detection, retain detected coordinates, allow arbitrary locality entry, and group demo accounts into 3 apartment / 2 own house / 1 rented house; verify in browser.
 - [x] GPS button and editable housing/area details; tested rented-house registration and housing edits.
 - [x] Area/apartment tabs, audience selection, groups and fail-closed apartment locks; tested posting, likes, comments, saves, blocked private posting and group join.
 - [x] Persistent ten-language picker and no-charge browser translation control; tested Hindi persistence and cancelled model-download state.
