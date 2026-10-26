@@ -3,8 +3,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell, Avatar, PageHeader } from "@/components/AppShell";
 import { useStore } from "@/lib/store";
-import { LOCALITIES } from "@/lib/seed";
+import { HOME_TYPES, LOCALITIES, type User } from "@/lib/seed";
 import { meta } from "@/lib/meta";
+import { Button } from "@/components/ui/button";
+import { validHousing } from "@/lib/housing";
 
 export const Route = createFileRoute("/settings")({
   head: () => meta("Settings", "Edit your profile, switch demo accounts and manage your ApnaCircle demo."),
@@ -12,32 +14,36 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Settings() {
-  const { me, users, updateMe, login, logout, resetDemo } = useStore();
+  const { me, users, updateMe, login, logout, resetDemo, t } = useStore();
   const navigate = useNavigate();
-  const [f, setF] = useState({ name: me!.name, bio: me!.bio, locality: me!.locality, society: me!.society });
+  const [f, setF] = useState({ name: me?.name ?? "", bio: me?.bio ?? "", locality: me?.locality ?? "", society: me?.society ?? "", area: me?.area ?? me?.locality.split(",")[0] ?? "", homeType: me?.homeType ?? "Apartment" as NonNullable<User["homeType"]> });
 
   const save = () => {
     if (f.name.trim().length < 2) { toast.error("Name is too short."); return; }
-    if (!f.society) { toast.error("Choose a society."); return; }
-    updateMe({ ...f, name: f.name.trim() });
+    if (!validHousing(f)) { toast.error("Enter your locality, street and apartment name if applicable."); return; }
+    updateMe({ ...f, name: f.name.trim(), locality: f.locality.trim(), society: f.homeType === "Apartment" ? f.society.trim() : "" });
     toast.success("Profile updated");
   };
 
+  if (!me) return null;
   return (
     <div className="space-y-5">
-      <PageHeader title="Settings" />
+      <PageHeader title={t("nav.settings")} />
       <section className="card space-y-3 p-5">
         <h2 className="text-lg font-semibold">Profile</h2>
         <input className="field" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Name" />
         <textarea className="field" value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} placeholder="A short bio" maxLength={160} />
-        <select className="field" value={f.locality} onChange={(e) => setF({ ...f, locality: e.target.value, society: "" })}>{Object.keys(LOCALITIES).map((l) => <option key={l}>{l}</option>)}</select>
-        <select className="field" value={f.society} onChange={(e) => setF({ ...f, society: e.target.value })}><option value="">Select society</option>{(LOCALITIES[f.locality] ?? []).map((s) => <option key={s}>{s}</option>)}</select>
+        <label className="block text-sm">{t("login.locality")}<input className="field" aria-label={t("login.locality")} value={f.locality} onChange={(e) => setF({ ...f, locality: e.target.value, society: "" })} list="settings-localities" /></label>
+        <datalist id="settings-localities">{Object.keys(LOCALITIES).map((l) => <option key={l} value={l} />)}</datalist>
+        <label className="block text-sm">{t("login.area")}<input className="field" aria-label={t("login.area")} value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })} /></label>
+        <div className="grid grid-cols-3 gap-2">{HOME_TYPES.map((h) => <Button key={h} variant={f.homeType === h ? "default" : "outline"} aria-pressed={f.homeType === h} onClick={() => setF({ ...f, homeType: h, society: "" })} className="h-auto min-h-12 whitespace-normal px-2">{t(`home.${h}`)}</Button>)}</div>
+        {f.homeType === "Apartment" && <label className="block text-sm">{t("login.society")}<input className="field" aria-label={t("login.society")} value={f.society} onChange={(e) => setF({ ...f, society: e.target.value })} /></label>}
         <button onClick={save} className="btn">Save changes</button>
       </section>
       <section className="card p-5">
         <h2 className="mb-3 text-lg font-semibold">Switch demo account</h2>
         <div className="grid gap-2 sm:grid-cols-2">
-          {users.filter((u) => u.id !== me!.id).map((u) => (
+          {users.filter((u) => u.id !== me.id).map((u) => (
             <button key={u.id} onClick={() => { login(u.id); toast(`Switched to ${u.name}`); navigate({ to: "/feed" }); }} className="flex items-center gap-3 rounded-xl border p-3 text-left hover:bg-secondary">
               <Avatar name={u.name} size={34} /><div><p className="text-sm font-semibold">{u.name}</p><p className="text-xs text-muted-foreground">{u.society}</p></div>
             </button>
