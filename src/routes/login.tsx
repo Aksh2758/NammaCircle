@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { detectLocation } from "@/lib/location";
 import { MapPin } from "lucide-react";
+import { validHousing } from "@/lib/housing";
 
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({ mode: z.enum(["login", "register"]).optional() }),
@@ -43,7 +44,7 @@ function Login() {
   const submit = () => {
     if (name.trim().length < 2) return setErr("Please enter your full name.");
     if (!/^[6-9]\d{9}$/.test(phone.replace(/\s/g, ""))) return setErr("Enter a valid 10-digit Indian mobile number.");
-    if (!locality.trim() || !area.trim() || (homeType === "Apartment" && !society.trim())) return setErr("Enter your locality, street and apartment name if applicable.");
+    if (!validHousing({ locality, area, homeType, society })) return setErr("Enter your locality, street and apartment name if applicable.");
     if (!otpSent) { setErr(""); return setOtpSent(true); }
     if (otp !== "123456") return setErr("Demo OTP is 123456.");
     register({ name: name.trim(), phone, locality: locality.trim(), area: area.trim(), homeType, society: homeType === "Apartment" ? society.trim() : "" });

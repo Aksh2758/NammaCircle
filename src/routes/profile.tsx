@@ -12,10 +12,11 @@ export const Route = createFileRoute("/profile")({
 });
 
 function Profile() {
-  const { me, posts, listings, events } = useStore();
+  const { me, posts, listings, events, t } = useStore();
   const [tab, setTab] = useState<"posts" | "saved">("posts");
-  const mine = posts.filter((p) => p.userId === me!.id);
-  const saved = posts.filter((p) => p.saves.includes(me!.id));
+  if (!me) return null;
+  const mine = posts.filter((p) => p.userId === me.id);
+  const saved = posts.filter((p) => p.saves.includes(me.id));
   const list = tab === "posts" ? mine : saved;
   return (
     <div className="space-y-4">
@@ -27,7 +28,8 @@ function Profile() {
             <Link to="/settings" className="btn-ghost">Edit profile</Link>
           </div>
           <h1 className="mt-3 text-2xl font-semibold">{me!.name}</h1>
-          <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin size={14} />{me!.society}, {me!.locality}</p>
+          <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin size={14} />{me.society || me.area}, {me.locality}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t(`home.${me.homeType ?? "Apartment"}`)}</p>
           <p className="mt-1 text-xs text-muted-foreground">Demo account · not verified</p>
           {me!.bio && <p className="mt-3 text-sm">{me!.bio}</p>}
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
