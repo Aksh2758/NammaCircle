@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { canSeePost, canJoinGroup } from "@/lib/visibility";
-import { seedUsers, seedPosts, seedGroups } from "@/lib/seed";
+import { seedUsers, seedPosts, seedGroups, upgradeDemoHousing } from "@/lib/seed";
 import { validHousing } from "@/lib/housing";
 import { detectLocation } from "@/lib/location";
 import { translateLocally } from "@/lib/translation";
@@ -29,10 +29,19 @@ describe("Neighbourhood access", () => {
   it("requires an apartment name for apartment housing", () => {
     expect(validHousing({ locality: "Indiranagar, Bengaluru", area: "12th Main", homeType: "Apartment", society: "" })).toBe(false);
   });
+  it("has three apartment demo residents", () => expect(seedUsers.filter((u) => u.homeType === "Apartment")).toHaveLength(3));
+  it("has two own-house demo residents", () => expect(seedUsers.filter((u) => u.homeType === "Own house")).toHaveLength(2));
+  it("has one rented-house demo resident", () => expect(seedUsers.filter((u) => u.homeType === "Rented house")).toHaveLength(1));
+  it("accepts a locality outside the sample list", () => expect(validHousing({ locality: "Bally, Howrah", area: "Station Road", homeType: "Rented house", society: "" })).toBe(true));
+  it("upgrades old demo housing without overwriting edited profiles", () => {
+    const old = seedUsers.map(({ homeType, ...u }) => u);
+    expect(upgradeDemoHousing(old).filter((u) => u.homeType === "Own house")).toHaveLength(2);
+    expect(upgradeDemoHousing([{ ...me, homeType: "Rented house", area: "My street", society: "" }])[0]?.area).toBe("My street");
+  });
   it("GPS never calls a paid or external address service", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
-    Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: (success: (p: unknown) => void) => success({ coords: { accuracy: 30 } }) } });
-    await detectLocation();
+    Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: (success: (p: unknown) => void) => success({ coords: { latitude: 22.65, longitude: 88.34, accuracy: 30 } }) } });
+    expect(await detectLocation()).toEqual({ latitude: 22.65, longitude: 88.34, accuracy: 30 });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
   it("unsupported translation never calls a paid translation service", async () => {

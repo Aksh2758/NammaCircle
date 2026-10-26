@@ -14,5 +14,6 @@
 - Signed-in pages wrap content in AppShell, which redirects to /login when no demo user is selected.
 - Apartment-scoped writes, reads and membership are fail-closed in this offline prototype; local account selection and editable apartment names never constitute trusted resident authorization.
 - StoreProvider exposes only visible posts, and PostCard repeats the check as defense in depth across feed, groups and profile.
-- Location uses device GPS only with manual address confirmation; no external geocoder is called because the offline prototype cannot enforce public-service aggregate quotas.
+- Location uses device GPS only, displays and optionally saves coordinates with the demo profile, and requires manual free-text address confirmation; no external geocoder is called because the offline prototype cannot enforce public-service aggregate quotas.
+- Restore older default demo housing through the seed helper without replacing explicitly edited housing; this keeps saved posts and accounts intact across seed updates.
 - Post translation uses feature-detected browser Translator only; no chargeable server endpoints exist, and model downloads require confirmation.
