@@ -11,7 +11,7 @@ export const CATEGORIES = ["General", "Safety", "Recommendations", "Lost & Found
 export type Category = (typeof CATEGORIES)[number];
 
 export const HOME_TYPES = ["Apartment", "Own house", "Rented house"] as const;
-export type User = { id: string; name: string; locality: string; society: string; bio: string; phone: string; homeType?: (typeof HOME_TYPES)[number]; area?: string; location?: { latitude: number; longitude: number; accuracy: number } };
+export type User = { id: string; name: string; locality: string; society: string; bio: string; phone: string; homeType?: (typeof HOME_TYPES)[number]; area?: string; location?: { latitude: number; longitude: number; accuracy: number } | undefined };
 export type Comment = { id: string; userId: string; text: string; at: number };
 export type Post = { id: string; userId: string; category: Category; text: string; at: number; likes: string[]; saves: string[]; shares: number; comments: Comment[]; society: string; scope?: "society" | "area" };
 export type Service = { id: string; name: string; type: string; area: string; rating: number; reviews: number; price: string; phone: string; about: string };
@@ -37,7 +37,8 @@ export function upgradeDemoHousing(users: User[]): User[] {
   return users.map((user) => {
     if (user.homeType) return user;
     const demo = seedUsers.find((candidate) => candidate.id === user.id);
-    return demo ? { ...user, homeType: demo.homeType, society: demo.society, area: user.area || demo.area } : user;
+    if (!demo?.homeType) return user;
+    return { ...user, homeType: demo.homeType, society: demo.society, area: user.area || demo.area || demo.locality };
   });
 }
 
